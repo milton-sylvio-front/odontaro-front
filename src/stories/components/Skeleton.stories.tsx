@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Placeholders de carregamento. A barra base aceita altura, largura e o raio das bordas. Os outros blocos montam textos, cartões e listas.',
+          'Carregamento com forma conhecida: animate-pulse e bg-slate-100, raios lg, md ou full. A barra base aceita altura e largura. SkeletonText, SkeletonShapes, SkeletonDashboard e SkeletonPatientList montam texto, cartão, quatro KPIs e lista. O cabeçalho da casca, enquanto a rota não resolve, usa barras bg-slate-200. A fila de atendimentos ainda pode manter a frase, porque não tem skeleton próprio. No botão, desabilite e mantenha o rótulo.',
       },
     },
   },

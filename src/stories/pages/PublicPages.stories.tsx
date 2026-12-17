@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Landing, entrada, cadastro, recuperação de senha, página não encontrada e o estado vazio de relatórios.',
+          'Vitrine e autenticação: fundo branco. Login e senha ficam em max-w-[420px]; o cadastro, em max-w-[520px]. cream só no bloco de chamada da home (rounded-3xl, raio de marketing). footer só no rodapé. Relatórios é o estado vazio público, não uma tela da casca interna.',
       },
     },
   },

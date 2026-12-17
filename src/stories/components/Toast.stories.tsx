@@ -24,6 +24,12 @@ const meta = {
   },
   parameters: {
     layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'Confirmação passageira no canto inferior direito, z-50, fundo ink, some sozinho em 5s. Uma frase de título e uma de detalhe, em text-xs leading-4. A ação, se houver, fica em amarelo claro sobre o escuro. Erro de operação fica no Alert, não aqui.',
+      },
+    },
   },
 } satisfies Meta<typeof Toast>
 

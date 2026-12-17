@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Estado usado quando uma listagem não tem registros, como a tela de relatórios.',
+          'Listagem sem registros. Marca com pasta e secondary, título em text-lg font-bold text-primary, uma frase em leading-6, botão primário e um link. A dica leva um quadradinho secondary. Não troque por ilustração genérica nem por uma frase sem a próxima ação.',
       },
     },
   },

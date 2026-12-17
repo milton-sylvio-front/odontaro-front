@@ -19,6 +19,14 @@ const meta = {
       options: ['success', 'error', 'warning', 'info'],
     },
   },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Faixa persistente no fluxo, como o erro de login. Variantes success, error, warning e info: fundo -50, texto e ícone -700, faixa esquerda de 4px. error e warning são role="alert" assertive; as outras, status polite. Título e descrição em text-sm. A ação é um link sublinhado, não um segundo botão primário. Não empilhe com o toast para o mesmo fato.',
+      },
+    },
+  },
 } satisfies Meta<typeof Alert>
 
 export default meta

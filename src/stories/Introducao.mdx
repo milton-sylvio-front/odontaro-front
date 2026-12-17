@@ -4,7 +4,9 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # Odontaro
 
-Catálogo da interface do frontend. Os textos e os dados vêm dos mocks em `src/mocks`. Alterações feitas nas stories de pacientes, agenda e financeiro ficam só na memória da aba.
+Painel para a recepção e a direção de uma clínica odontológica, mais a vitrine pública e o painel de TV. A leitura em segundos é: quem está na cadeira, o que entra no caixa e quem voltar a chamar. Tom clínico e calmo: verde-petróleo, amarelo-creme e cinza frio.
+
+A fonte destas regras é o `DESIGN.md` na raiz do frontend. O catálogo abaixo mostra os tokens e as peças compartilhadas. Textos e dados das telas com mock vêm de `src/mocks`. Alterações nas stories de pacientes, agenda e financeiro ficam só na memória da aba.
 
 ## Como abrir
 
@@ -14,10 +16,18 @@ npm run storybook
 
 O catálogo sobe em [http://localhost:6006](http://localhost:6006).
 
+## Três superfícies
+
+- **Área interna** (`InternalTemplate`): menu de 248px em `primary`, cabeçalho com um título e uma linha de contexto, miolo em cartões brancos sobre o canvas `#f3f5f7`. Uma ação preenchida em `primary` por bloco. `secondary` marca o item ativo, o plano e o chamado que precisa saltar.
+- **Público** (início, entrar, cadastro, recuperar senha): fundo branco, coluna estreita nos formulários (420px no login e na senha, 520px no cadastro). `cream` só no bloco de chamada. `footer` só no rodapé.
+- **TV** (`src/modules/tv/tv-panel.css`): tela distante, fundo escuro e números grandes. Os tokens `--tv-*` ficam lá e não entram no painel.
+
+Rotas internas: `/painel`, `/agendamentos`, `/pacientes`, `/financeiro`, `/reativacao`, `/atendimentos`, `/crm`, `/indicadores`, `/site`, `/conversas` e `/integracoes`. As quatro últimas e a recepção leem a API. Sem sessão, o cliente manda para `/entrar`, então elas não têm story interativa. A TV também depende da chave da clínica.
+
 ## O que está documentado
 
-- **Fundamentos:** cores e tipografia usadas no Tailwind.
-- **Componentes:** alerta, botão, estado vazio, logotipo, skeleton, toast e tooltip. O tooltip aceita a prop `position` com os valores `top` (padrão), `right`, `bottom` e `left`.
-- **Telas:** landing, autenticação, painel, agenda, pacientes, financeiro, reativação e relatórios.
+- **Fundamentos:** cor, tipo, espaço, raio, sombra e as três superfícies.
+- **Componentes:** alerta, botão, estado vazio, logotipo, skeleton, toast e tooltip.
+- **Telas com mock:** landing, autenticação, página não encontrada, estado vazio de relatórios, painel, agenda, pacientes, financeiro e reativação.
 
-As telas internas usam o mesmo menu lateral do layout `(interno)`.
+Idioma da interface: pt-BR. Fale de paciente, consulta, caixa, fila e retorno.

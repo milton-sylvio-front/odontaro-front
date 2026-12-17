@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Botão compartilhado. Sem href renderiza um button. Com href interno usa next/link; com âncora (# ou URL externa) usa a tag a.',
+          'Ação compartilhada. primary é o commit, um por grupo, com texto branco. secondary é o par de fundo branco e borda slate-300: o nome é da variante, não da cor. outline é o contorno de 2px em primary. ghost e link são navegação secundária. Tamanhos: sm (h-10), md (py-3), lg (h-12), icon (h-11 w-11). Sem href é button; href interno vira Link; âncora ou URL externa vira a. fullWidth só em coluna estreita. Raio rounded-lg. Na recepção, chamar e pagar continuam pílula local.',
       },
     },
   },

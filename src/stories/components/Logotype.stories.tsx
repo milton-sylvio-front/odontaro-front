@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Marca com o ícone do dente e o nome. O tom inverse é o usado em fundos escuros, como o rodapé.',
+          'Quadrado rounded-lg com o dente. No claro, fundo primary e dente secondary, nome em primary. O tom inverse deixa o nome em branco, para fundo escuro como o rodapé. No menu a marca inverte de outro jeito: fundo secondary, dente primary e nome branco.',
       },
     },
   },

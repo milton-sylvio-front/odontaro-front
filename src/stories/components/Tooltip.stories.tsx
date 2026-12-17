@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Dica contextual exibida ao passar o mouse ou focar o elemento filho. A prop open controla a exibição. A prop position define o lado: top (padrão), right, bottom ou left. Em top e bottom o balão fica alinhado à direita do gatilho; em left e right, centralizado na vertical.',
+          'Balão curto em bg-primary, texto branco e text-xs. Abre no hover e no foco. position aceita top (padrão), right, bottom e left. Em top e bottom o balão alinha à direita do gatilho; em left e right, centraliza na vertical. open força a exibição. Serve para uma regra de senha. Instrução obrigatória não fica só aqui.',
       },
     },
   },

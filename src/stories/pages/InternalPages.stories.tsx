@@ -21,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Área da clínica com o menu lateral. Pacientes, agenda e financeiro usam os mesmos providers do layout interno.',
+          'Casca interna: menu de 248px em primary, cabeçalho sticky sobre o canvas #f3f5f7 e miolo em cartões brancos. Estas stories usam os mocks de pacientes, agenda e financeiro. Atendimentos, CRM, indicadores, site, conversas e integrações estão no menu, mas leem a API e não entram aqui.',
       },
     },
   },
