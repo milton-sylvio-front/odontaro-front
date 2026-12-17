@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { usePathname } from 'next/navigation'
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { Suspense, createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { clinicFetch } from '@/lib/clinic-api'
 import { useActiveSession } from '@/modules/auth/hooks/useActiveSession'
 import { readAccessToken } from '@/modules/auth/session'
@@ -58,10 +58,32 @@ type AtendimentosContextValue = {
 const AtendimentosContext = createContext<AtendimentosContextValue | null>(null)
 
 export function AtendimentosProvider({ children }: { children: ReactNode }) {
-  const client = useQueryClient()
-  const session = useActiveSession(readAccessToken())
+  const [active, setActive] = useState(false)
+
+  return (
+    <AtendimentosState active={active}>
+      <Suspense fallback={null}>
+        <AttendanceRouteProbe onActive={setActive} />
+      </Suspense>
+      {children}
+    </AtendimentosState>
+  )
+}
+
+function AttendanceRouteProbe({ onActive }: { onActive: (active: boolean) => void }) {
   const pathname = usePathname()
   const active = pathname === '/atendimentos'
+
+  useEffect(() => {
+    onActive(active)
+  }, [active, onActive])
+
+  return null
+}
+
+function AtendimentosState({ active, children }: { active: boolean; children: ReactNode }) {
+  const client = useQueryClient()
+  const session = useActiveSession(readAccessToken())
   const [filter, setFilter] = useState<AttendanceFilter>('clinica')
   const [mine, setMine] = useState(false)
   const [intakeOn, setIntakeOn] = useState(true)
