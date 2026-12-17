@@ -4,6 +4,6 @@ export type GlobalContent = {
 }
 
 export const globalContent: GlobalContent = {
-  copyright: `${new Date().getFullYear()} ® SmileSync Dental Solutions - Todos os direitos reservados.`,
+  copyright: `${new Date().getFullYear()} ® Odontaro Dental Solutions - Todos os direitos reservados.`,
   securityNote: 'Acesso seguro gerenciado por criptografia de 256 bits.',
 }

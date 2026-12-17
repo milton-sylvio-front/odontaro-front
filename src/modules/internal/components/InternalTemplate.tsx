@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { newPatientContent } from '@/mocks/patients'
 import { useActiveSession } from '@/modules/auth/hooks/useActiveSession'
 import { clearAccessToken, readAccessToken } from '@/modules/auth/session'
+import { AttendanceHeading, AttendanceToolbar } from '@/modules/atendimentos/components/AttendanceHeader'
 import { FinanceToolbar } from '@/modules/finance/components/FinanceToolbar'
 import { ReactivationEngineStatus } from '@/modules/reactivation/components/ReactivationEngineStatus'
 import { PatientBreadcrumb } from '@/modules/patients/components/PatientBreadcrumb'
@@ -293,6 +294,7 @@ function InternalShell({
   const isSchedule = pathname === '/agendamentos'
   const isFinance = pathname === '/financeiro'
   const isReactivation = pathname === '/reativacao'
+  const isAtendimentos = pathname === '/atendimentos'
   const patientHeader = isPatientChart ? (
     <PatientsToolbar />
   ) : isNewPatient || isEditPatient ? (
@@ -398,7 +400,7 @@ function InternalShell({
         <div className='flex min-w-0 flex-1 flex-col'>
           <header
             className={`sticky top-0 z-20 flex items-center justify-between gap-4 bg-[#f3f5f7]/95 px-4 py-5 backdrop-blur sm:px-6 lg:px-8 ${
-              isFinance ? 'flex-wrap' : ''
+              isFinance || isAtendimentos ? 'flex-wrap' : ''
             }`}
           >
             <div className='min-w-0 flex-1'>
@@ -407,6 +409,11 @@ function InternalShell({
                   <div className='h-7 w-40 animate-pulse rounded bg-slate-200' />
                   <div className='h-4 w-64 max-w-full animate-pulse rounded bg-slate-200' />
                 </div>
+              ) : isAtendimentos ? (
+                <AttendanceHeading
+                  title={current?.title ?? 'Atendimentos do dia'}
+                  description={current?.description ?? ''}
+                />
               ) : (
                 patientHeader ?? scheduleHeader ?? (
                   <>
@@ -432,6 +439,8 @@ function InternalShell({
                 <FinanceToolbar />
               ) : isReactivation ? (
                 <ReactivationEngineStatus />
+              ) : isAtendimentos ? (
+                <AttendanceToolbar />
               ) : (
               <>
               <div className='relative'>

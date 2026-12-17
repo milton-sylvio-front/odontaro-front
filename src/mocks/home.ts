@@ -3,7 +3,7 @@ import { globalContent } from '@/mocks/global'
 
 export const homeContent: HomeContent = {
   brand: {
-    name: 'SmileSync',
+    name: 'Odontaro',
     description:
       'O ecossistema de gestão odontológica inteligente projetado para o dentista moderno.',
   },
@@ -66,7 +66,7 @@ export const homeContent: HomeContent = {
         icon: 'reactivation',
         title: 'Reativação de Pacientes com IA',
         description:
-          'Mantenha os pacientes engajados e converta registros inativos em novas consultas automaticamente com a IA do SmileSync.',
+          'Mantenha os pacientes engajados e converta registros inativos em novas consultas automaticamente com a IA do Odontaro.',
       },
       {
         id: 'finance',
@@ -105,7 +105,7 @@ export const homeContent: HomeContent = {
     trialId: 'teste',
     title: 'Pronto para transformar sua clínica?',
     description:
-      'Junte-se a milhares de profissionais da odontologia que confiam no SmileSync para gerir seu futuro clínico e financeiro.',
+      'Junte-se a milhares de profissionais da odontologia que confiam no Odontaro para gerir seu futuro clínico e financeiro.',
     primaryAction: { label: 'Começar Agora', href: '/cadastre-se' },
     secondaryAction: { label: 'Agendar Demonstração', href: 'cadastre-se' },
     note: 'Sem necessidade de cartão de crédito. Teste grátis por 14 dias.',

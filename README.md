@@ -1,6 +1,6 @@
-# SmileSync
+# Odontaro
 
-Frontend do SmileSync, sistema de gestão para clínicas odontológicas. A interface cobre a landing pública e a área da clínica: painel, agenda, pacientes, financeiro e reativação de pacientes.
+Frontend do Odontaro, sistema de gestão para clínicas odontológicas. A interface cobre a landing pública e a área da clínica: painel, agenda, pacientes, financeiro e reativação de pacientes.
 
 Produção: [https://smile-sync-front.vercel.app/](https://smile-sync-front.vercel.app/)
 
@@ -33,15 +33,15 @@ Para apontar o cadastro para outra instância da API, copie `.env.example` para
 `http://localhost:3333`). A origem do front também deve estar autorizada em
 `CORS_ORIGINS` no projeto da API.
 
-| Script | O que faz |
-| --- | --- |
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Build de produção |
-| `npm run start` | Sobe o build |
-| `npm run lint` | ESLint (`eslint-config-next`) |
-| `npm test` | Testes de componente (Jest) |
-| `npm run test:watch` | Testes de componente em modo watch |
-| `npm run test:e2e` | Testes de ponta a ponta (Playwright, Chromium). Sobe o `next dev` em `127.0.0.1:3000` se a porta estiver livre |
+| Script               | O que faz                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`        | Servidor de desenvolvimento                                                                                    |
+| `npm run build`      | Build de produção                                                                                              |
+| `npm run start`      | Sobe o build                                                                                                   |
+| `npm run lint`       | ESLint (`eslint-config-next`)                                                                                  |
+| `npm test`           | Testes de componente (Jest)                                                                                    |
+| `npm run test:watch` | Testes de componente em modo watch                                                                             |
+| `npm run test:e2e`   | Testes de ponta a ponta (Playwright, Chromium). Sobe o `next dev` em `127.0.0.1:3000` se a porta estiver livre |
 
 Na primeira execução, instale o navegador com `npx playwright install chromium`. No Linux, o Chromium também precisa das bibliotecas do sistema: `npx playwright install-deps chromium`.
 | `npm run storybook` | Catálogo de componentes em [http://localhost:6006](http://localhost:6006) |
@@ -51,27 +51,27 @@ Na primeira execução, instale o navegador com `npx playwright install chromium
 
 Públicas:
 
-| Rota | Tela |
-| --- | --- |
-| `/` | Landing |
-| `/home` | Redireciona para `/` |
-| `/entrar` | Login |
-| `/cadastre-se` | Cadastro |
-| `/recuperar-senha` | Recuperação de senha |
-| `/relatorios` | Estado vazio (sem dados) |
+| Rota                    | Tela                              |
+| ----------------------- | --------------------------------- |
+| `/`                     | Landing                           |
+| `/home`                 | Redireciona para `/`              |
+| `/entrar`               | Login                             |
+| `/cadastre-se`          | Cadastro                          |
+| `/recuperar-senha`      | Recuperação de senha              |
+| `/relatorios`           | Estado vazio (sem dados)          |
 | `/componentes/skeleton` | Vitrine do componente de skeleton |
 
 Área interna, com menu lateral em `src/app/(interno)/layout.tsx`:
 
-| Rota | Tela |
-| --- | --- |
-| `/painel` | Visão geral da clínica |
-| `/agendamentos` | Agenda (dia, semana e mês) e lembretes |
-| `/pacientes` | Lista e prontuário |
-| `/pacientes/novo` | Cadastro de paciente |
-| `/pacientes/[id]/editar` | Edição de paciente |
-| `/financeiro` | Receitas, despesas e fluxo de caixa |
-| `/reativacao` | Reativação de pacientes inativos |
+| Rota                     | Tela                                   |
+| ------------------------ | -------------------------------------- |
+| `/painel`                | Visão geral da clínica                 |
+| `/agendamentos`          | Agenda (dia, semana e mês) e lembretes |
+| `/pacientes`             | Lista e prontuário                     |
+| `/pacientes/novo`        | Cadastro de paciente                   |
+| `/pacientes/[id]/editar` | Edição de paciente                     |
+| `/financeiro`            | Receitas, despesas e fluxo de caixa    |
+| `/reativacao`            | Reativação de pacientes inativos       |
 
 O login só valida o formato do e-mail e da senha e, em seguida, navega para `/painel`. Não existe sessão nem API de autenticação.
 

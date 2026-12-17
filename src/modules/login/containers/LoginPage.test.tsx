@@ -45,6 +45,7 @@ describe('LoginPage', () => {
     push.mockClear()
     sessionStorage.clear()
     localStorage.clear()
+    document.cookie = `${accessTokenStorageKey}=; Path=/; Max-Age=0`
     global.fetch = jest.fn()
   })
 

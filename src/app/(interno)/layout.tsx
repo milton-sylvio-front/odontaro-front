@@ -7,6 +7,7 @@ import { newPatientContent, patientsContent } from '@/mocks/patients'
 import { scheduleContent } from '@/mocks/schedule'
 import { RequireSession, SessionPending } from '@/modules/auth/components/RequireSession'
 import { accessTokenStorageKey } from '@/modules/auth/session'
+import { AtendimentosProvider } from '@/modules/atendimentos/state/AtendimentosProvider'
 import { FinanceProvider } from '@/modules/finance/state/FinanceProvider'
 import { InternalTemplate } from '@/modules/internal/components/InternalTemplate'
 import { PatientsProvider } from '@/modules/patients/state/PatientsProvider'
@@ -17,9 +18,11 @@ export default function InternalLayout({ children }: { children: React.ReactNode
     <PatientsProvider content={patientsContent} formContent={newPatientContent}>
       <ScheduleProvider content={scheduleContent}>
         <FinanceProvider content={financeContent}>
-          <Suspense fallback={<SessionPending>{children}</SessionPending>}>
-            <AuthenticatedInternalLayout>{children}</AuthenticatedInternalLayout>
-          </Suspense>
+          <AtendimentosProvider>
+            <Suspense fallback={<SessionPending>{children}</SessionPending>}>
+              <AuthenticatedInternalLayout>{children}</AuthenticatedInternalLayout>
+            </Suspense>
+          </AtendimentosProvider>
         </FinanceProvider>
       </ScheduleProvider>
     </PatientsProvider>

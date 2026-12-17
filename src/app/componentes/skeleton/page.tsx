@@ -34,9 +34,12 @@ export default function SkeletonPage() {
     <main className='min-h-full bg-[#f6f7fb] px-6 py-10 text-ink sm:px-10'>
       <div className='mx-auto max-w-5xl'>
         <header className='border-b border-slate-200 pb-6'>
-          <h1 className='font-heading text-3xl font-bold text-primary'>Componente Skeleton</h1>
+          <h1 className='font-heading text-3xl font-bold text-primary'>
+            Componente Skeleton
+          </h1>
           <p className='mt-2 text-sm text-muted'>
-            Estados de carregamento (loading states) utilizando animações pulsantes para o SmileSync.
+            Estados de carregamento (loading states) utilizando animações
+            pulsantes para o Odontaro.
           </p>
         </header>
 
@@ -72,7 +75,8 @@ export default function SkeletonPage() {
             Como utilizar
           </h2>
           <p className='mt-2 text-sm text-white/80'>
-            Utilize as classes do Tailwind CSS abaixo para criar seus próprios estados de carregamento:
+            Utilize as classes do Tailwind CSS abaixo para criar seus próprios
+            estados de carregamento:
           </p>
           <ul className='mt-5 grid gap-3 sm:grid-cols-2'>
             {baseOptions.map((option) => (
@@ -80,7 +84,9 @@ export default function SkeletonPage() {
                 key={option.utility}
                 className='rounded-lg bg-[#06343b] px-4 py-3 text-sm'
               >
-                <code className='font-mono text-secondary'>{option.utility}</code>
+                <code className='font-mono text-secondary'>
+                  {option.utility}
+                </code>
                 <span className='text-white/75'> - {option.label}</span>
               </li>
             ))}

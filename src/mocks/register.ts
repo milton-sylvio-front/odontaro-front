@@ -2,7 +2,7 @@ import type { RegisterContent } from '@/modules/register/types/register'
 import { globalContent } from '@/mocks/global'
 
 export const registerContent: RegisterContent = {
-  brandName: 'SmileSync',
+  brandName: 'Odontaro',
   title: 'Crie sua conta clínica',
   subtitle: 'Junte-se a milhares de profissionais da odontologia hoje mesmo',
   clinicName: {
@@ -42,14 +42,14 @@ export const registerContent: RegisterContent = {
       {
         heading: '1. Aceitação',
         paragraphs: [
-          'Estes Termos de Serviço regulam o uso da plataforma SmileSync, da SmileSync Dental Solutions, por clínicas e profissionais da odontologia.',
+          'Estes Termos de Serviço regulam o uso da plataforma Odontaro, da Odontaro Dental Solutions, por clínicas e profissionais da odontologia.',
           'Ao criar uma conta, você confirma que leu estes termos e a Política de Privacidade e que tem poderes para contratar em nome da clínica.',
         ],
       },
       {
         heading: '2. O serviço',
         paragraphs: [
-          'O SmileSync é um sistema de gestão para clínicas odontológicas. Ele ajuda a organizar agenda, prontuários, comunicação com pacientes, rotinas financeiras e recursos de apoio com inteligência artificial.',
+          'O Odontaro é um sistema de gestão para clínicas odontológicas. Ele ajuda a organizar agenda, prontuários, comunicação com pacientes, rotinas financeiras e recursos de apoio com inteligência artificial.',
           'O software não substitui o julgamento clínico, o prontuário oficial exigido pelo conselho de classe nem o dever de sigilo do profissional.',
         ],
       },
@@ -57,13 +57,13 @@ export const registerContent: RegisterContent = {
         heading: '3. Conta da clínica',
         paragraphs: [
           'A conta é pessoal da clínica contratante. Você deve informar dados verdadeiros e manter e-mail, celular e senha atualizados.',
-          'A senha é de uso restrito. A clínica responde pelos acessos feitos com suas credenciais e deve avisar a SmileSync se suspeitar de uso indevido.',
+          'A senha é de uso restrito. A clínica responde pelos acessos feitos com suas credenciais e deve avisar a Odontaro se suspeitar de uso indevido.',
         ],
       },
       {
         heading: '4. Uso permitido',
         paragraphs: [
-          'A clínica pode usar o SmileSync para a gestão do próprio consultório e para o atendimento dos seus pacientes.',
+          'A clínica pode usar o Odontaro para a gestão do próprio consultório e para o atendimento dos seus pacientes.',
           'É vedado usar a plataforma para fins ilícitos, compartilhar acesso com terceiros não autorizados, tentar invadir o sistema ou inserir conteúdo que viole direitos de pacientes e de outras pessoas.',
         ],
       },
@@ -71,7 +71,7 @@ export const registerContent: RegisterContent = {
         heading: '5. Dados dos pacientes',
         paragraphs: [
           'Os prontuários e demais dados de pacientes inseridos na plataforma pertencem à clínica. A clínica é a controladora desses dados e deve obter as autorizações exigidas pela legislação, inclusive a LGPD.',
-          'A SmileSync trata esses dados como operadora, apenas para prestar o serviço contratado, manter a segurança da plataforma e cumprir obrigação legal.',
+          'A Odontaro trata esses dados como operadora, apenas para prestar o serviço contratado, manter a segurança da plataforma e cumprir obrigação legal.',
         ],
       },
       {
@@ -84,20 +84,20 @@ export const registerContent: RegisterContent = {
       {
         heading: '7. Propriedade intelectual',
         paragraphs: [
-          'A marca SmileSync, a interface, o código e os materiais da plataforma pertencem à SmileSync Dental Solutions. A contratação concede uma licença limitada, não exclusiva e intransferível de uso durante a vigência da conta.',
+          'A marca Odontaro, a interface, o código e os materiais da plataforma pertencem à Odontaro Dental Solutions. A contratação concede uma licença limitada, não exclusiva e intransferível de uso durante a vigência da conta.',
         ],
       },
       {
         heading: '8. Disponibilidade e responsabilidade',
         paragraphs: [
           'Buscamos manter o serviço disponível e seguro, mas interrupções podem ocorrer por manutenção, falha de rede ou evento fora do nosso controle.',
-          'Na medida permitida pela lei, a SmileSync não responde por decisões clínicas, por danos indiretos nem por prejuízos decorrentes de senha compartilhada, dados inseridos de forma incorreta ou uso fora destas regras.',
+          'Na medida permitida pela lei, a Odontaro não responde por decisões clínicas, por danos indiretos nem por prejuízos decorrentes de senha compartilhada, dados inseridos de forma incorreta ou uso fora destas regras.',
         ],
       },
       {
         heading: '9. Encerramento e contato',
         paragraphs: [
-          'A clínica pode encerrar a conta a qualquer momento. A SmileSync pode suspender ou encerrar o acesso em caso de violação destes termos ou de risco à segurança dos dados.',
+          'A clínica pode encerrar a conta a qualquer momento. A Odontaro pode suspender ou encerrar o acesso em caso de violação destes termos ou de risco à segurança dos dados.',
           'Dúvidas sobre estes termos podem ser enviadas para contato@smilesync.com.br.',
         ],
       },
@@ -112,8 +112,8 @@ export const registerContent: RegisterContent = {
       {
         heading: '1. Quem somos',
         paragraphs: [
-          'A SmileSync Dental Solutions é a responsável por esta política e pelo tratamento dos dados pessoais coletados na criação e no uso da conta da plataforma SmileSync.',
-          'Quando a clínica registra dados dos próprios pacientes, a clínica é a controladora e a SmileSync atua como operadora, tratando essas informações para prestar o serviço contratado.',
+          'A Odontaro Dental Solutions é a responsável por esta política e pelo tratamento dos dados pessoais coletados na criação e no uso da conta da plataforma Odontaro.',
+          'Quando a clínica registra dados dos próprios pacientes, a clínica é a controladora e a Odontaro atua como operadora, tratando essas informações para prestar o serviço contratado.',
         ],
       },
       {
@@ -140,7 +140,7 @@ export const registerContent: RegisterContent = {
       {
         heading: '5. Compartilhamento e retenção',
         paragraphs: [
-          'Não vendemos dados pessoais. Podemos compartilhá-los com provedores que hospedam o sistema ou enviam mensagens, sempre sob contrato e apenas para operar o SmileSync, ou quando uma autoridade exigir por lei.',
+          'Não vendemos dados pessoais. Podemos compartilhá-los com provedores que hospedam o sistema ou enviam mensagens, sempre sob contrato e apenas para operar o Odontaro, ou quando uma autoridade exigir por lei.',
           'Mantemos os dados da conta enquanto ela existir e pelo prazo necessário para obrigações legais, defesa de direitos e segurança. Após o encerramento, os dados são eliminados ou anonimizados quando já não forem necessários.',
         ],
       },

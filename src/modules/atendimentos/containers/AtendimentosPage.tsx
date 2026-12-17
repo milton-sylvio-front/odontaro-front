@@ -4,45 +4,39 @@ import { AttendanceQueue } from '@/modules/atendimentos/components/AttendanceQue
 import { AttendanceStats } from '@/modules/atendimentos/components/AttendanceStats'
 import { CashPanel } from '@/modules/atendimentos/components/CashPanel'
 import { PayDialog } from '@/modules/atendimentos/components/PayDialog'
-import { TasksPanel } from '@/modules/atendimentos/components/TasksPanel'
+import { ExamsPanel, TasksPanel } from '@/modules/atendimentos/components/TasksPanel'
 import { WalkInDialog } from '@/modules/atendimentos/components/WalkInDialog'
 import { useAtendimentos } from '@/modules/atendimentos/state/AtendimentosProvider'
 
 export function AtendimentosPage() {
-  const { error, boardError, toast, addOpen, hasBoard, payFor } =
-    useAtendimentos()
+  const { error, boardError, toast, addOpen, payFor } = useAtendimentos()
   const message = error || boardError
 
   return (
-    <div className='space-y-5'>
-      {message && (
-        <p
-          className='rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700'
-          role='alert'
-        >
+    <div className='space-y-4'>
+      {message ? (
+        <p className='rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700' role='alert'>
           {message}
         </p>
-      )}
-      {toast && (
-        <p
-          className='rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800'
-          role='status'
-        >
+      ) : null}
+      {toast ? (
+        <p className='rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800' role='status'>
           {toast}
         </p>
-      )}
+      ) : null}
 
       <AttendanceStats />
 
-      <div className='grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)]'>
+      <div className='grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]'>
         <AttendanceQueue />
         <aside className='space-y-4'>
           <CashPanel />
           <TasksPanel />
+          <ExamsPanel />
         </aside>
       </div>
 
-      {addOpen && hasBoard ? <WalkInDialog /> : null}
+      {addOpen ? <WalkInDialog /> : null}
       {payFor ? <PayDialog /> : null}
     </div>
   )

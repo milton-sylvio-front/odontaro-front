@@ -60,7 +60,8 @@ export function WalkInDialog() {
             <input className='rounded-xl border px-3 py-2' placeholder='Telefone com DDD' value={phone} onChange={(event) => setPhone(event.target.value)} required />
           </div>
         )}
-        <select className='mt-3 w-full rounded-xl border px-3 py-2' value={professionalId} onChange={(event) => setProfessionalId(event.target.value)} aria-label='Profissional' required>
+        <select className='mt-3 w-full rounded-xl border px-3 py-2' value={professionalId} onChange={(event) => setProfessionalId(event.target.value)} aria-label='Profissional' required disabled={professionals.length === 0}>
+          {professionals.length === 0 ? <option value=''>Carregando profissionais…</option> : null}
           {professionals.map((professional) => <option key={professional.id} value={professional.id}>{professional.name}</option>)}
         </select>
         <textarea className='mt-3 min-h-20 w-full rounded-xl border px-3 py-2' placeholder='Queixa' value={complaint} onChange={(event) => setComplaint(event.target.value)} />

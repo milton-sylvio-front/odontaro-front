@@ -14,7 +14,7 @@ const meta = {
     },
   },
   args: {
-    name: 'SmileSync',
+    name: 'Odontaro',
     href: '/',
     tone: 'default',
   },

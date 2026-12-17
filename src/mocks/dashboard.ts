@@ -109,7 +109,7 @@ export const dashboardContent: DashboardContent = {
     },
   },
   insight: {
-    title: 'Inteligência SmileSync IA',
+    title: 'Inteligência Odontaro IA',
     description:
       'Identificamos 12 pacientes que não visitam a clínica há mais de 6 meses. Ative nossa sequência de reativação por IA agora para preencher horários vazios na próxima semana.',
     action: {

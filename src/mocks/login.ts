@@ -2,7 +2,7 @@ import type { LoginContent } from '@/modules/login/types/login'
 import { globalContent } from '@/mocks/global'
 
 export const loginContent: LoginContent = {
-  brandName: 'SmileSync',
+  brandName: 'Odontaro',
   title: 'Bem-vindo de volta',
   subtitle: 'Insira suas credenciais para acessar sua clínica',
   email: {

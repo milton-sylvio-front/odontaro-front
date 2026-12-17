@@ -2,7 +2,7 @@ import type { PasswordRecoveryContent } from '@/modules/password-recovery/types/
 import { globalContent } from '@/mocks/global'
 
 export const passwordRecoveryContent: PasswordRecoveryContent = {
-  brandName: 'SmileSync',
+  brandName: 'Odontaro',
   title: 'Recuperar sua senha',
   subtitle: 'Insira seu e-mail e enviaremos um link para redefinir sua senha.',
   email: {

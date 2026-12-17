@@ -1,9 +1,13 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePathname } from 'next/navigation'
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { clinicFetch } from '@/lib/clinic-api'
+import { useActiveSession } from '@/modules/auth/hooks/useActiveSession'
+import { readAccessToken } from '@/modules/auth/session'
 import {
+  averageWaitMinutes,
   countAttendance,
   filterAttendance,
   isClinical,
@@ -18,7 +22,10 @@ type AtendimentosContextValue = {
   filter: AttendanceFilter
   setFilter: (filter: AttendanceFilter) => void
   mine: boolean
-  toggleMine: () => void
+  setMine: (mine: boolean) => void
+  intakeOn: boolean
+  setIntakeOn: (on: boolean) => void
+  averageWaitMinutes: number | null
   now: number
   toast: string
   error: string
@@ -52,9 +59,13 @@ const AtendimentosContext = createContext<AtendimentosContextValue | null>(null)
 
 export function AtendimentosProvider({ children }: { children: ReactNode }) {
   const client = useQueryClient()
+  const session = useActiveSession(readAccessToken())
+  const pathname = usePathname()
+  const active = pathname === '/atendimentos'
   const [filter, setFilter] = useState<AttendanceFilter>('clinica')
   const [mine, setMine] = useState(false)
-  const [now, setNow] = useState(() => Date.now())
+  const [intakeOn, setIntakeOn] = useState(true)
+  const [now, setNow] = useState(0)
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
   const [addOpen, setAddOpen] = useState(false)
@@ -62,11 +73,12 @@ export function AtendimentosProvider({ children }: { children: ReactNode }) {
 
   const board = useQuery({
     queryKey: ['attendance', 'day', mine],
+    enabled: active,
     queryFn: async () => {
       setNow(Date.now())
       return clinicFetch<{ data: DayBoard }>(`/api/attendance/day${mine ? '?mine=1' : ''}`)
     },
-    refetchInterval: 20000,
+    refetchInterval: active ? 20000 : false,
   })
 
   const act = useMutation({
@@ -91,19 +103,23 @@ export function AtendimentosProvider({ children }: { children: ReactNode }) {
   const counts = useMemo(() => countAttendance(items), [items])
   const visible = filterAttendance(items, filter)
   const openTasks = (data?.tasks ?? []).filter((task) => !task.doneAt)
-  const role = data?.role ?? ''
+  const role = data?.role || session.data?.role || ''
+  const waitMinutes = useMemo(() => (now ? averageWaitMinutes(items, now) : null), [items, now])
 
   const value = useMemo<AtendimentosContextValue>(
     () => ({
       filter,
       setFilter,
       mine,
-      toggleMine: () => setMine((value) => !value),
+      setMine,
+      intakeOn,
+      setIntakeOn,
+      averageWaitMinutes: waitMinutes,
       now,
       toast,
       error,
-      boardError: board.error instanceof Error ? board.error.message : '',
-      loading: board.isLoading,
+      boardError: active && board.error instanceof Error ? board.error.message : '',
+      loading: active && board.isPending,
       dateLabel: data ? longDate(data.date) : 'Carregando o dia…',
       hasBoard: Boolean(data),
       desk: isDesk(role),
@@ -146,11 +162,8 @@ export function AtendimentosProvider({ children }: { children: ReactNode }) {
           ok: item.status === 'in_progress' ? 'Atendimento finalizado.' : 'Atendimento iniciado.',
         }),
       openTv: () => {
-        void clinicFetch<{ data: { path: string } }>('/api/reception/tv/chave')
-          .then((result) => {
-            window.open(result.data.path, '_blank', 'noopener')
-          })
-          .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Não foi possível abrir a TV.'))
+        const opened = window.open('/tv', '_blank', 'noopener')
+        if (!opened) setError('Não foi possível abrir a TV.')
       },
       completeTask: (id) => {
         void clinicFetch(`/api/tasks/${id}/done`, { method: 'POST', body: '{}' }).then(() =>
@@ -169,14 +182,18 @@ export function AtendimentosProvider({ children }: { children: ReactNode }) {
         void client.invalidateQueries({ queryKey: ['attendance', 'day'] })
       },
     }),
-    [act, addOpen, board.error, board.isLoading, client, counts, data, filter, mine, now, openTasks, payFor, role, toast, error, visible],
+    [act, active, addOpen, board.error, board.isPending, client, counts, data, filter, intakeOn, mine, now, openTasks, payFor, role, toast, error, visible, waitMinutes],
   )
 
   return <AtendimentosContext.Provider value={value}>{children}</AtendimentosContext.Provider>
 }
 
+export function useOptionalAtendimentos() {
+  return useContext(AtendimentosContext)
+}
+
 export function useAtendimentos() {
-  const value = useContext(AtendimentosContext)
+  const value = useOptionalAtendimentos()
   if (!value) {
     throw new Error('useAtendimentos deve ser usado dentro de AtendimentosProvider')
   }

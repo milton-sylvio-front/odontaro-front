@@ -1,7 +1,7 @@
 import type { InternalContent } from '@/modules/internal/types/internal'
 
 export const internalContent: InternalContent = {
-  brandName: 'SmileSync',
+  brandName: 'Odontaro',
   navigation: [
     {
       label: 'Painel',
@@ -29,21 +29,23 @@ export const internalContent: InternalContent = {
       href: '/financeiro',
       icon: 'finance',
       title: 'Gestão Financeira',
-      description: 'Acompanhe a lucratividade e o fluxo de caixa da sua clínica',
+      description:
+        'Acompanhe a lucratividade e o fluxo de caixa da sua clínica',
     },
     {
       label: 'Reativação com IA',
       href: '/reativacao',
       icon: 'reactivation',
-      title: 'Reativação de Pacientes SmileSync IA',
-      description: 'Converta registros inativos em novas consultas automaticamente',
+      title: 'Reativação de Pacientes Odontaro IA',
+      description:
+        'Converta registros inativos em novas consultas automaticamente',
     },
     {
       label: 'Atendimentos',
       href: '/atendimentos',
       icon: 'reception',
       title: 'Atendimentos do dia',
-      description: 'Quem chegou, quem espera, a chamada na TV e o caixa',
+      description: 'A fila inteira, do jeito que cada equipe vê.',
     },
     {
       label: 'CRM',
@@ -71,7 +73,8 @@ export const internalContent: InternalContent = {
       href: '/conversas',
       icon: 'inbox',
       title: 'Conversas da clínica',
-      description: 'Caixa de entrada por telefone, sem misturar com o prontuário',
+      description:
+        'Caixa de entrada por telefone, sem misturar com o prontuário',
     },
     {
       label: 'Integrações',

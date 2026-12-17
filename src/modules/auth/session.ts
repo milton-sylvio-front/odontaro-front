@@ -18,6 +18,19 @@ export function saveAccessToken(token: string, remember: boolean) {
   )
 }
 
+function readAccessTokenCookie() {
+  const prefix = `${accessTokenStorageKey}=`
+  const part = document.cookie.split('; ').find((item) => item.startsWith(prefix))
+  if (!part) return null
+  const value = part.slice(prefix.length)
+  if (!value) return null
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 export function readAccessToken() {
   if (typeof window === 'undefined') {
     return null
@@ -25,7 +38,8 @@ export function readAccessToken() {
 
   return (
     sessionStorage.getItem(accessTokenStorageKey) ??
-    localStorage.getItem(accessTokenStorageKey)
+    localStorage.getItem(accessTokenStorageKey) ??
+    readAccessTokenCookie()
   )
 }
 

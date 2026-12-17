@@ -1,19 +1,19 @@
-import { render, screen } from "@testing-library/react";
-import { Logotype } from "@/components/logotype/Logotype";
+import { render, screen } from '@testing-library/react'
+import { Logotype } from '@/components/logotype/Logotype'
 
-describe("Logotype", () => {
-  it("mostra o nome da marca como link para a home", () => {
-    render(<Logotype name="SmileSync" />);
+describe('Logotype', () => {
+  it('mostra o nome da marca como link para a home', () => {
+    render(<Logotype name='Odontaro' />)
 
-    const brand = screen.getByRole("link", { name: "SmileSync" });
+    const brand = screen.getByRole('link', { name: 'Odontaro' })
 
-    expect(brand).toBeInTheDocument();
-    expect(brand).toHaveAttribute("href", "/");
-  });
+    expect(brand).toBeInTheDocument()
+    expect(brand).toHaveAttribute('href', '/')
+  })
 
-  it("aplica o tom claro para fundos escuros", () => {
-    render(<Logotype name="SmileSync" tone="inverse" />);
+  it('aplica o tom claro para fundos escuros', () => {
+    render(<Logotype name='Odontaro' tone='inverse' />)
 
-    expect(screen.getByText("SmileSync")).toHaveClass("text-white");
-  });
-});
+    expect(screen.getByText('Odontaro')).toHaveClass('text-white')
+  })
+})

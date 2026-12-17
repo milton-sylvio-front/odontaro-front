@@ -17,7 +17,13 @@ export const STATUS_LABEL: Record<AttendanceStatus, string> = {
 
 export const LIVE = new Set<AttendanceStatus>(['waiting', 'called', 'in_progress'])
 
-export const METHOD_LABEL: Record<string, string> = { PIX: 'Pix', CASH: 'Dinheiro', CARD: 'Cartão' }
+export const METHOD_LABEL: Record<string, string> = {
+  PIX: 'Pix',
+  CASH: 'Dinheiro',
+  CARD: 'Cartão',
+  DEBIT: 'Débito',
+  CREDIT: 'Crédito',
+}
 
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
@@ -34,7 +40,21 @@ export function waitLabel(iso: string | null, now: number) {
 }
 
 export function longDate(date: string) {
-  return new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+  const label = new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+export function averageWaitMinutes(items: AttendanceItem[], now: number) {
+  const waiting = items.filter(
+    (item) => (item.status === 'waiting' || item.status === 'called') && item.arrivedAt,
+  )
+  if (waiting.length === 0) return null
+  const total = waiting.reduce((sum, item) => sum + (now - new Date(item.arrivedAt as string).getTime()), 0)
+  return Math.max(0, Math.round(total / waiting.length / 60000))
 }
 
 export function isDesk(role: string) {
