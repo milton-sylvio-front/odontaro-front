@@ -83,14 +83,67 @@ function NavIcon({ name }: { name: InternalIcon }) {
     )
   }
 
+  if (name === 'reactivation') {
+    return (
+      <svg {...common}>
+        <path
+          strokeLinecap='round'
+          strokeLinejoin='round'
+          d='M12 3.5 13.4 8l4.6.2-3.6 2.9 1.3 4.4L12 13.2 8.3 15.5 9.6 11 6 8.2 10.6 8 12 3.5Z'
+        />
+        <path strokeLinecap='round' d='M5 19.5h4M15 19.5h4' />
+      </svg>
+    )
+  }
+
+  if (name === 'reception') {
+    return (
+      <svg {...common}>
+        <path strokeLinecap='round' d='M5 18.5h14M7 18.5V8.5h10v10' />
+        <path strokeLinecap='round' d='M9.5 11.5h5M9.5 14.5h3' />
+      </svg>
+    )
+  }
+
+  if (name === 'crm') {
+    return (
+      <svg {...common}>
+        <rect x='3.5' y='4.5' width='5' height='15' rx='1.2' />
+        <rect x='9.5' y='4.5' width='5' height='10' rx='1.2' />
+        <rect x='15.5' y='4.5' width='5' height='7' rx='1.2' />
+      </svg>
+    )
+  }
+
+  if (name === 'reports') {
+    return (
+      <svg {...common}>
+        <path strokeLinecap='round' d='M5 19.5V11M12 19.5V5M19 19.5v-6' />
+      </svg>
+    )
+  }
+
+  if (name === 'site') {
+    return (
+      <svg {...common}>
+        <circle cx='12' cy='12' r='8' />
+        <path strokeLinecap='round' d='M4 12h16M12 4c2.4 2.6 2.4 13.4 0 16M12 4c-2.4 2.6-2.4 13.4 0 16' />
+      </svg>
+    )
+  }
+
+  if (name === 'inbox') {
+    return (
+      <svg {...common}>
+        <path strokeLinecap='round' d='M5 7.5h14M5 12h9M5 16.5h6' />
+      </svg>
+    )
+  }
+
   return (
     <svg {...common}>
-      <path
-        strokeLinecap='round'
-        strokeLinejoin='round'
-        d='M12 3.5 13.4 8l4.6.2-3.6 2.9 1.3 4.4L12 13.2 8.3 15.5 9.6 11 6 8.2 10.6 8 12 3.5Z'
-      />
-      <path strokeLinecap='round' d='M5 19.5h4M15 19.5h4' />
+      <path strokeLinecap='round' d='M8 8.5h8M9 12h6M10 15.5h4' />
+      <rect x='4' y='4.5' width='16' height='15' rx='2' />
     </svg>
   )
 }

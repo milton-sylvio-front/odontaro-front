@@ -4,6 +4,12 @@ export type InternalIcon =
   | 'patients'
   | 'finance'
   | 'reactivation'
+  | 'reception'
+  | 'crm'
+  | 'reports'
+  | 'site'
+  | 'inbox'
+  | 'integrations'
 
 export type InternalNavItem = {
   label: string
