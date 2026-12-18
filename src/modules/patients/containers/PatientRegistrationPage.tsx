@@ -62,11 +62,11 @@ function PatientRegistrationContent({ mode }: PatientRegistrationPageProps) {
       recordNumber={patient?.recordNumber ?? nextRecordNumber}
       showRecordValue={mode === 'edit'}
       title={mode === 'edit' ? formContent.editTitle : formContent.title}
-      onSubmit={(draft) => {
+      onSubmit={async (draft) => {
         if (patient) {
-          updatePatient(patient.id, draft)
+          await updatePatient(patient.id, draft)
         } else {
-          addPatient(draft)
+          await addPatient(draft)
         }
 
         router.push('/pacientes')

@@ -1,7 +1,8 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from '@/components/button/Button'
 import { clinicFetch } from '@/lib/clinic-api'
 import { useAtendimentos } from '@/modules/atendimentos/state/AtendimentosProvider'
@@ -29,20 +30,55 @@ export function WalkInDialog() {
   const [service, setService] = useState(SERVICES[0])
   const [reason, setReason] = useState('')
   const [error, setError] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [menuBox, setMenuBox] = useState<{
+    top: number
+    left: number
+    width: number
+  } | null>(null)
+  const listId = useId()
+  const fieldRef = useRef<HTMLDivElement>(null)
   const search = useQuery({
     queryKey: ['attendance', 'patients', query],
     queryFn: () =>
       clinicFetch<{
         data: Array<{ id: string; name: string; phone: string | null }>
       }>(`/api/attendance/patients?q=${encodeURIComponent(query)}`),
-    enabled: query.trim().length >= 2 && !patientId,
+    enabled: query.trim().length >= 3 && !patientId,
   })
   const results = search.data?.data ?? []
+  const suggestionsOpen =
+    !patientId && query.trim().length >= 3 && results.length > 0
   const showNewPatient =
     !patientId &&
-    query.trim().length >= 2 &&
+    query.trim().length >= 3 &&
     !search.isFetching &&
     results.length === 0
+
+  useLayoutEffect(() => {
+    if (!suggestionsOpen) return
+
+    function place() {
+      const rect = fieldRef.current?.getBoundingClientRect()
+      if (!rect) return
+      setMenuBox({ top: rect.bottom + 4, left: rect.left, width: rect.width })
+    }
+
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [suggestionsOpen, query, results.length])
+
+  function choosePatient(patient: { id: string; name: string }) {
+    setPatientId(patient.id)
+    setName(patient.name)
+    setQuery('')
+    setActiveIndex(0)
+  }
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -131,8 +167,8 @@ export function WalkInDialog() {
             >
               Paciente
             </label>
-            <div className='relative'>
-              <span className='pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted'>
+            <div className='relative' ref={fieldRef}>
+              <span className='pointer-events-none absolute left-0 top-0 flex h-10 items-center pl-3 text-muted'>
                 <svg
                   className='h-4 w-4'
                   viewBox='0 0 24 24'
@@ -148,44 +184,91 @@ export function WalkInDialog() {
               <input
                 id='queue-patient'
                 type='text'
+                role='combobox'
+                aria-autocomplete='list'
+                aria-expanded={suggestionsOpen}
+                aria-controls={listId}
+                aria-activedescendant={
+                  suggestionsOpen ? `${listId}-${activeIndex}` : undefined
+                }
                 placeholder='Buscar por nome ou telefone'
                 autoFocus
+                autoComplete='off'
                 className={`${fieldClass} bg-surface/60 pl-9 focus:bg-white`}
                 value={patientId ? name : query}
                 onChange={(event) => {
                   setPatientId('')
                   setName('')
+                  setActiveIndex(0)
                   setQuery(event.target.value)
                 }}
+                onKeyDown={(event) => {
+                  if (!suggestionsOpen) return
+                  if (event.key === 'ArrowDown') {
+                    event.preventDefault()
+                    setActiveIndex((index) => (index + 1) % results.length)
+                  } else if (event.key === 'ArrowUp') {
+                    event.preventDefault()
+                    setActiveIndex(
+                      (index) => (index - 1 + results.length) % results.length,
+                    )
+                  } else if (event.key === 'Enter') {
+                    event.preventDefault()
+                    const patient = results[activeIndex]
+                    if (patient) choosePatient(patient)
+                  }
+                }}
               />
-              {results.length > 0 ? (
-                <ul className='absolute z-10 mt-1 max-h-40 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-[0_16px_40px_-24px_rgba(15,23,42,0.45)]'>
-                  {results.map((patient) => (
-                    <li key={patient.id}>
-                      <button
-                        type='button'
-                        className='w-full px-3 py-2 text-left text-sm text-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-                        onClick={() => {
-                          setPatientId(patient.id)
-                          setName(patient.name)
-                          setQuery('')
-                        }}
-                      >
-                        {patient.name}
-                        {patient.phone ? (
-                          <span className='ml-2 text-xs text-muted'>
-                            {patient.phone}
-                          </span>
-                        ) : null}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              {suggestionsOpen && menuBox
+                ? createPortal(
+                    <ul
+                      id={listId}
+                      role='listbox'
+                      aria-label='Pacientes encontrados'
+                      className='max-h-52 overflow-auto rounded-xl border border-slate-200 bg-white py-1 shadow-[0_16px_40px_-24px_rgba(15,23,42,0.45)]'
+                      style={{
+                        position: 'fixed',
+                        top: menuBox.top,
+                        left: menuBox.left,
+                        width: menuBox.width,
+                        zIndex: 80,
+                      }}
+                    >
+                      {results.map((patient, index) => (
+                        <li key={patient.id} role='presentation'>
+                          <button
+                            id={`${listId}-${index}`}
+                            type='button'
+                            role='option'
+                            aria-selected={index === activeIndex}
+                            className={`w-full px-3 py-2 text-left text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                              index === activeIndex
+                                ? 'bg-surface'
+                                : 'hover:bg-surface'
+                            }`}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onMouseEnter={() => setActiveIndex(index)}
+                            onClick={() => choosePatient(patient)}
+                          >
+                            <span className='block font-medium'>
+                              {patient.name}
+                            </span>
+                            {patient.phone ? (
+                              <span className='block text-xs text-muted'>
+                                {patient.phone}
+                              </span>
+                            ) : null}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>,
+                    document.body,
+                  )
+                : null}
             </div>
           </div>
 
-          {showNewPatient ? (
+          {/* {showNewPatient ? (
             <div className='grid gap-3 sm:grid-cols-2'>
               <div>
                 <label
@@ -220,7 +303,7 @@ export function WalkInDialog() {
                 />
               </div>
             </div>
-          ) : null}
+          ) : null} */}
 
           <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
             <div>
