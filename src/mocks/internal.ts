@@ -83,6 +83,13 @@ export const internalContent: InternalContent = {
       title: 'Integrações',
       description: 'Chaves de API e webhooks para n8n e outros sistemas',
     },
+    {
+      label: 'Meu perfil',
+      href: '/meu-perfil',
+      icon: 'profile',
+      title: 'Meu perfil',
+      description: 'Dados profissionais e preferências da conta',
+    },
   ],
   user: {
     name: 'Dra. Joana Silva',

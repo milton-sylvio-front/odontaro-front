@@ -8,6 +8,7 @@ import { PatientRegistrationPage } from '@/modules/patients/containers/PatientRe
 import { PatientsPage } from '@/modules/patients/containers/PatientsPage'
 import { ReactivationPage } from '@/modules/reactivation/containers/ReactivationPage'
 import { SchedulePage } from '@/modules/schedule/containers/SchedulePage'
+import { ProfilePage } from '@/modules/profile/containers/ProfilePage'
 import {
   internalParameters,
   withInternalShell,
@@ -70,4 +71,9 @@ export const Financeiro: Story = {
 export const Reativacao: Story = {
   parameters: internalParameters('/reativacao'),
   render: () => <ReactivationPage content={reactivationContent} />,
+}
+
+export const MeuPerfil: Story = {
+  parameters: internalParameters('/meu-perfil'),
+  render: () => <ProfilePage />,
 }

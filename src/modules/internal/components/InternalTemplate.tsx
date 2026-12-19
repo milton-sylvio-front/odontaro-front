@@ -141,6 +141,15 @@ function NavIcon({ name }: { name: InternalIcon }) {
     )
   }
 
+  if (name === 'profile') {
+    return (
+      <svg {...common}>
+        <circle cx='12' cy='8' r='3.5' />
+        <path strokeLinecap='round' d='M5.5 19c.7-3.4 3-5.2 6.5-5.2s5.8 1.8 6.5 5.2' />
+      </svg>
+    )
+  }
+
   return (
     <svg {...common}>
       <path strokeLinecap='round' d='M8 8.5h8M9 12h6M10 15.5h4' />

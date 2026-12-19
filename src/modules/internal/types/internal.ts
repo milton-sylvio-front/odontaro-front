@@ -10,6 +10,7 @@ export type InternalIcon =
   | 'site'
   | 'inbox'
   | 'integrations'
+  | 'profile'
 
 export type InternalNavItem = {
   label: string
