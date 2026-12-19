@@ -1,11 +1,13 @@
 'use client'
 
 import { Suspense, useState, type ReactNode } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { newPatientContent } from '@/mocks/patients'
 import { useActiveSession } from '@/modules/auth/hooks/useActiveSession'
 import { clearAccessToken, readAccessToken } from '@/modules/auth/session'
+import { useProfileAvatar } from '@/modules/profile/hooks/useProfileAvatar'
 import { AttendanceHeading, AttendanceToolbar } from '@/modules/atendimentos/components/AttendanceHeader'
 import { FinanceToolbar } from '@/modules/finance/components/FinanceToolbar'
 import { ReactivationEngineStatus } from '@/modules/reactivation/components/ReactivationEngineStatus'
@@ -229,19 +231,23 @@ function LogoutIcon() {
   )
 }
 
-function UserAvatar({ initials }: { initials: string }) {
+function UserAvatar({ initials, src }: { initials: string; src: string | null }) {
   return (
     <span className='relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#d5e4ea]'>
-      <svg viewBox='0 0 80 80' aria-hidden='true' className='h-full w-full'>
-        <circle cx='40' cy='40' r='40' fill='#e4eef2' />
-        <path d='M14 74c3-18 12-28 26-28s23 10 26 28' fill='#12343c' />
-        <circle cx='40' cy='34' r='13' fill='#f0cbbd' />
-        <path
-          d='M24 38c1-18 8-26 16-26 9 0 15 8 17 22-4 3-9 6-17 6s-13-2-16-2Z'
-          fill='#2c2624'
-        />
-        <path d='M30 36c2 6 6 9 10 9s8-3 10-9' fill='#f0cbbd' />
-      </svg>
+      {src ? (
+        <Image src={src} alt='' width={40} height={40} unoptimized className='h-full w-full object-cover' />
+      ) : (
+        <svg viewBox='0 0 80 80' aria-hidden='true' className='h-full w-full'>
+          <circle cx='40' cy='40' r='40' fill='#e4eef2' />
+          <path d='M14 74c3-18 12-28 26-28s23 10 26 28' fill='#12343c' />
+          <circle cx='40' cy='34' r='13' fill='#f0cbbd' />
+          <path
+            d='M24 38c1-18 8-26 16-26 9 0 15 8 17 22-4 3-9 6-17 6s-13-2-16-2Z'
+            fill='#2c2624'
+          />
+          <path d='M30 36c2 6 6 9 10 9s8-3 10-9' fill='#f0cbbd' />
+        </svg>
+      )}
       <span className='sr-only'>{initials}</span>
     </span>
   )
@@ -285,6 +291,10 @@ function InternalShell({
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const session = useActiveSession(readAccessToken())
   const sessionUser = session.data
+  const avatarQuery = useProfileAvatar(sessionUser?.userId)
+  const avatarSrc = avatarQuery.data
+    ? `data:${avatarQuery.data.mimeType};base64,${avatarQuery.data.base64}`
+    : null
   const userName = sessionUser?.name ?? ''
   const userRole = sessionUser ? sessionRoleLabel(sessionUser.role) : ''
   const userInitials = userName ? initialsFromName(userName) : ''
@@ -486,7 +496,7 @@ function InternalShell({
               <span className='hidden h-8 w-px bg-slate-200 sm:block' aria-hidden='true' />
 
               <div className='hidden items-center gap-2.5 sm:flex'>
-                <UserAvatar initials={userInitials} />
+                <UserAvatar initials={userInitials} src={avatarSrc} />
                 <div className='leading-tight'>
                   <p className='text-sm font-semibold text-ink'>{userName}</p>
                   <p className='text-xs text-slate-500'>{userRole}</p>

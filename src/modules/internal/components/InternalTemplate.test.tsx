@@ -37,12 +37,12 @@ describe('InternalTemplate', () => {
     sessionStorage.clear()
     localStorage.clear()
     saveAccessToken('access-token', false)
-    global.fetch = jest.fn()
-    jest.spyOn(global, 'fetch').mockResolvedValue({
+    global.fetch = jest.fn().mockImplementation(async (input) => ({
       ok: true,
       status: 200,
-      json: async () => sessionUser,
-    } as Response)
+      json: async () =>
+        String(input).includes('/avatar') ? { data: null } : sessionUser,
+    }) as Response)
   })
 
   afterEach(() => {

@@ -1,12 +1,16 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
-import { clearAccessToken } from '@/modules/auth/session'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import Image from 'next/image'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { clinicFetch } from '@/lib/clinic-api'
+import { clearAccessToken, readAccessToken } from '@/modules/auth/session'
+import { useActiveSession } from '@/modules/auth/hooks/useActiveSession'
+import { useProfileAvatar, type ProfileAvatar } from '@/modules/profile/hooks/useProfileAvatar'
 
-const inputClass =
-  'h-10 w-full rounded-lg border border-slate-200 bg-surface/60 px-3 text-sm text-ink transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15'
+const maxAvatarBytes = 2 * 1024 * 1024
+const avatarMimeTypes = ['image/jpeg', 'image/png', 'image/webp']
 
 function CameraIcon() {
   return (
@@ -16,6 +20,9 @@ function CameraIcon() {
     </svg>
   )
 }
+
+const inputClass =
+  'h-10 w-full rounded-lg border border-slate-200 bg-surface/60 px-3 text-sm text-ink transition-colors focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15'
 
 function UserIcon() {
   return (
@@ -54,7 +61,7 @@ function ShieldIcon() {
   )
 }
 
-function SectionIcon({ children }: { children: React.ReactNode }) {
+function SectionIcon({ children }: { children: ReactNode }) {
   return (
     <span className='flex h-9 w-9 items-center justify-center rounded-lg bg-surface text-primary'>
       {children}
@@ -63,56 +70,252 @@ function SectionIcon({ children }: { children: React.ReactNode }) {
 }
 
 export function ProfilePage() {
-  const [name, setName] = useState('Dra. Joana Silva')
-  const [specialty, setSpecialty] = useState('Ortodontia & Reabilitação Oral')
-  const [cro, setCro] = useState('CRO-SP 98.412')
-  const [room, setRoom] = useState('Consultório 01')
-  const [duration, setDuration] = useState('30 minutos')
-  const [bio, setBio] = useState(
-    'Formada pela USP com especialização em Ortodontia e Reabilitação Oral. Foco em alinhamento estético e atendimento humanizado.',
-  )
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
-  const [saved, setSaved] = useState(false)
+  const token = readAccessToken()
+  const session = useActiveSession(token)
+  const userId = session.data?.userId
+  const queryClient = useQueryClient()
+  const avatarQuery = useProfileAvatar(userId)
+  const profileQuery = useQuery({
+    queryKey: ['users', userId],
+    queryFn: () => {
+      if (!userId) throw new Error('Sessão inválida.')
+      return clinicFetch<{ data: ApiUser }>(`/api/users/${userId}`)
+    },
+    enabled: Boolean(userId),
+    retry: false,
+  })
+  const updateProfile = useMutation({
+    mutationFn: (profile: UserProfileUpdate) => {
+      if (!userId) throw new Error('Sessão inválida.')
+      return clinicFetch<{ data: ApiUser }>(`/api/users/${userId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(profile),
+      })
+    },
+    onSuccess: async (result) => {
+      queryClient.setQueryData(['users', userId], result)
+      await queryClient.invalidateQueries({ queryKey: ['auth', 'session', token] })
+    },
+  })
+  const uploadAvatar = useMutation({
+    mutationFn: (file: File) => {
+      if (!userId) throw new Error('Sessão inválida.')
+      if (!avatarMimeTypes.includes(file.type)) {
+        throw new Error('Selecione uma imagem JPEG, PNG ou WebP.')
+      }
+      if (file.size === 0 || file.size > maxAvatarBytes) {
+        throw new Error('A foto deve ter entre 1 byte e 2 MB.')
+      }
+      return clinicFetch<{ data: ProfileAvatar }>(`/api/users/${userId}/avatar`, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      })
+    },
+    onSuccess: (result) => {
+      queryClient.setQueryData(['user-avatar', userId], result.data)
+    },
+  })
+
+  if (session.isPending || (userId && profileQuery.isPending)) {
+    return (
+      <div className='mx-auto max-w-5xl space-y-5' aria-label='Carregando perfil'>
+        <div className='h-48 animate-pulse rounded-2xl bg-white' />
+        <div className='h-96 animate-pulse rounded-2xl bg-white' />
+      </div>
+    )
+  }
+
+  if (session.isError || profileQuery.isError || !profileQuery.data?.data) {
+    const message = session.error?.message ?? profileQuery.error?.message ?? 'Não foi possível carregar os dados do perfil.'
+    return (
+      <div role='alert' className='rounded-xl border border-red-200 bg-white p-5 text-sm text-red-700'>
+        <p>{message}</p>
+        <button
+          type='button'
+          onClick={() => {
+            if (session.isError) {
+              void session.refetch()
+            } else {
+              void profileQuery.refetch()
+            }
+          }}
+          className='mt-3 rounded-lg border border-red-300 px-3 py-2 font-semibold hover:bg-red-50'
+        >
+          Tentar novamente
+        </button>
+      </div>
+    )
+  }
 
   return (
-    <div className='mx-auto max-w-5xl space-y-5'>
+    <ProfileForm
+      key={profileQuery.data.data.id}
+      user={profileQuery.data.data}
+      isSaving={updateProfile.isPending}
+      saved={updateProfile.isSuccess}
+      saveError={updateProfile.error?.message}
+      onSave={(profile) => updateProfile.mutate(profile)}
+      onEdit={() => updateProfile.reset()}
+      avatarSrc={
+        avatarQuery.data
+          ? `data:${avatarQuery.data.mimeType};base64,${avatarQuery.data.base64}`
+          : null
+      }
+      avatarError={uploadAvatar.error?.message ?? avatarQuery.error?.message}
+      isUploadingAvatar={uploadAvatar.isPending}
+      onAvatarUpload={(file) => uploadAvatar.mutate(file)}
+    />
+  )
+}
+
+type ApiUser = {
+  id: string
+  name: string
+  fullName: string | null
+  clinicName: string | null
+  email: string
+  role: 'OWNER' | 'ADMIN' | 'DENTIST' | 'RECEPTION'
+  cro: string | null
+  specialty: string | null
+  roomName: string | null
+  defaultSlotMinutes: number | null
+  bio: string | null
+}
+
+type UserProfileUpdate = {
+  fullName: string
+  cro: string | null
+  specialty: string | null
+  roomName: string | null
+  defaultSlotMinutes: number
+  bio: string | null
+}
+
+type ProfileFormProps = {
+  user: ApiUser
+  isSaving: boolean
+  saved: boolean
+  saveError?: string
+  onSave: (profile: UserProfileUpdate) => void
+  onEdit: () => void
+  avatarSrc: string | null
+  avatarError?: string
+  isUploadingAvatar: boolean
+  onAvatarUpload: (file: File) => void
+}
+
+const roleLabels: Record<ApiUser['role'], string> = {
+  OWNER: 'Proprietário',
+  ADMIN: 'Administrador',
+  DENTIST: 'Dentista',
+  RECEPTION: 'Recepção',
+}
+
+function initialsFor(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toLocaleUpperCase() ?? '')
+    .join('')
+}
+
+function ProfileForm({
+  user,
+  isSaving,
+  saved,
+  saveError,
+  onSave,
+  onEdit,
+  avatarSrc,
+  avatarError,
+  isUploadingAvatar,
+  onAvatarUpload,
+}: ProfileFormProps) {
+  const [name, setName] = useState(user.fullName ?? user.name)
+  const [specialty, setSpecialty] = useState(user.specialty ?? '')
+  const [cro, setCro] = useState(user.cro ?? '')
+  const [room, setRoom] = useState(user.roomName ?? '')
+  const [duration, setDuration] = useState(user.defaultSlotMinutes ?? 30)
+  const [bio, setBio] = useState(user.bio ?? '')
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const avatarInputRef = useRef<HTMLInputElement>(null)
+
+  function saveChanges(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    onSave({
+      fullName: name.trim(),
+      cro: cro.trim() || null,
+      specialty: specialty.trim() || null,
+      roomName: room.trim() || null,
+      defaultSlotMinutes: duration,
+      bio: bio.trim() || null,
+    })
+  }
+
+  return (
+    <form onSubmit={saveChanges} className='mx-auto max-w-5xl space-y-5'>
       <section className='space-y-5 rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-[0_10px_30px_-24px_rgba(15,23,42,0.45)] sm:p-8'>
         <div className='flex flex-col items-center'>
-          <div className='relative inline-block'>
-            <Image src='/assets/helena-vilar-profile.jpg' alt={`Foto de perfil da ${name}`} width={96} height={96} priority
-              className='h-24 w-24 rounded-full border-4 border-surface object-cover shadow-sm' />
-            <button type='button' aria-label='Alterar foto de perfil'
-              className='absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-primary text-secondary hover:bg-primary/90 focus:outline-2 focus:outline-offset-2 focus:outline-primary'>
-              <CameraIcon />
+          <div className='relative'>
+            {avatarSrc ? (
+              <Image
+                src={avatarSrc}
+                alt={`Foto de perfil de ${name}`}
+                width={96}
+                height={96}
+                unoptimized
+                className='h-24 w-24 rounded-full border-4 border-surface object-cover shadow-sm'
+              />
+            ) : (
+              <span aria-label={`Iniciais de ${name}`} className='flex h-24 w-24 items-center justify-center rounded-full border-4 border-surface bg-primary text-2xl font-bold text-white shadow-sm'>
+                {initialsFor(name)}
+              </span>
+            )}
+            <input
+              ref={avatarInputRef}
+              type='file'
+              accept='image/jpeg,image/png,image/webp'
+              className='sr-only'
+              aria-label='Selecionar nova foto de perfil'
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (file) onAvatarUpload(file)
+                event.target.value = ''
+              }}
+            />
+            <button
+              type='button'
+              aria-label={avatarSrc ? 'Alterar foto de perfil' : 'Adicionar foto de perfil'}
+              disabled={isUploadingAvatar}
+              onClick={() => avatarInputRef.current?.click()}
+              className='absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-primary text-secondary hover:bg-primary/90 focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:cursor-wait disabled:opacity-60'
+            >
+              {isUploadingAvatar ? (
+                <span aria-hidden='true' className='h-3.5 w-3.5 animate-spin rounded-full border-2 border-secondary border-t-transparent' />
+              ) : (
+                <CameraIcon />
+              )}
             </button>
           </div>
+          {avatarError ? <p role='alert' className='mt-2 text-xs text-red-700'>{avatarError}</p> : null}
           <div className='mt-4 space-y-1'>
             <p className='text-[11px] font-semibold uppercase tracking-widest text-muted'>Meu perfil</p>
             <h1 className='text-2xl font-bold tracking-tight text-primary'>{name}</h1>
-            <p className='text-xs text-muted sm:text-sm'>{specialty} · Odontaro Clínica · na equipe desde dezembro de 2026</p>
+            <p className='text-xs text-muted sm:text-sm'>
+              {[specialty, user.clinicName ?? 'Odontaro Clínica'].filter(Boolean).join(' · ')}
+            </p>
           </div>
           <div className='mt-3 flex items-center justify-center gap-2'>
-            <span className='rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink'>Gestão</span>
-            <span className='rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary'>Consultório</span>
+            <span className='rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink'>{roleLabels[user.role]}</span>
+            {user.cro ? <span className='rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary'>{user.cro}</span> : null}
           </div>
-          <p className='mt-4 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-xs text-muted'>
-            <CameraIcon />
-            <span>Sua foto aparece no menu, no site da clínica, no agendamento online e na confirmação enviada ao paciente.</span>
+          <p className='mt-4 rounded-full bg-surface px-4 py-1.5 text-xs text-muted'>
+            Seus dados profissionais são sincronizados com o cadastro da clínica.
           </p>
         </div>
-        <dl className='grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3'>
-          {[
-            ['Consultas hoje', '6'],
-            ['Atendidos em 30 dias', '12'],
-            ['Pacientes que você já atendeu', '5'],
-          ].map(([label, value]) => (
-            <div key={label} className='flex flex-col items-center gap-1.5 rounded-xl border border-slate-200/60 bg-surface/80 p-4'>
-              <span className='flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-primary'>•</span>
-              <dt className='text-xs text-muted'>{label}</dt>
-              <dd className='text-2xl font-bold tabular-nums text-ink'>{value}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <section className='grid grid-cols-1 items-start gap-5 lg:grid-cols-12'>
@@ -126,11 +329,11 @@ export function ProfilePage() {
             <div className='space-y-3 pt-1'>
               <div>
                 <label htmlFor='profile-name' className='mb-1.5 block text-sm font-medium text-ink'>Nome completo</label>
-                <input id='profile-name' value={name} onChange={(event) => setName(event.target.value)} className={inputClass} />
+                <input id='profile-name' required maxLength={160} value={name} onChange={(event) => { onEdit(); setName(event.target.value) }} className={inputClass} />
               </div>
               <div>
                 <label htmlFor='profile-email' className='mb-1.5 block text-sm font-medium text-ink'>E-mail de acesso</label>
-                <input id='profile-email' type='email' value='admin@odontaro.com.br' readOnly className='h-10 w-full rounded-lg border border-slate-200 bg-surface px-3 text-sm text-muted focus:outline-none focus:ring-2 focus:ring-primary/15' />
+                <input id='profile-email' type='email' value={user.email} readOnly className='h-10 w-full rounded-lg border border-slate-200 bg-surface px-3 text-sm text-muted focus:outline-none focus:ring-2 focus:ring-primary/15' />
                 <p className='mt-1.5 text-xs text-muted'>Para trocar o e-mail, fale com quem cuida da gestão.</p>
               </div>
             </div>
@@ -145,29 +348,30 @@ export function ProfilePage() {
             <div className='grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2'>
               <div>
                 <label htmlFor='clinic-specialty' className='mb-1.5 block text-sm font-medium text-ink'>Especialidade</label>
-                <input id='clinic-specialty' value={specialty} onChange={(event) => setSpecialty(event.target.value)} className={inputClass} />
+                <input id='clinic-specialty' maxLength={120} value={specialty} onChange={(event) => { onEdit(); setSpecialty(event.target.value) }} className={inputClass} />
               </div>
               <div>
                 <label htmlFor='clinic-cro' className='mb-1.5 block text-sm font-medium text-ink'>Registro (CRO)</label>
-                <input id='clinic-cro' value={cro} onChange={(event) => setCro(event.target.value)} className={inputClass} />
+                <input id='clinic-cro' maxLength={40} value={cro} onChange={(event) => { onEdit(); setCro(event.target.value) }} className={inputClass} />
               </div>
               <div>
                 <label htmlFor='clinic-room' className='mb-1.5 block text-sm font-medium text-ink'>Sala</label>
-                <input id='clinic-room' value={room} onChange={(event) => setRoom(event.target.value)} className={inputClass} />
+                <input id='clinic-room' maxLength={80} value={room} onChange={(event) => { onEdit(); setRoom(event.target.value) }} className={inputClass} />
               </div>
               <div>
                 <label htmlFor='clinic-duration' className='mb-1.5 block text-sm font-medium text-ink'>Tempo de cada consulta</label>
-                <select id='clinic-duration' value={duration} onChange={(event) => setDuration(event.target.value)} className='h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15'>
-                  <option>30 minutos</option>
-                  <option>45 minutos</option>
-                  <option>60 minutos</option>
+                <select id='clinic-duration' value={duration} onChange={(event) => { onEdit(); setDuration(Number(event.target.value)) }} className='h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15'>
+                  {!([30, 45, 60] as number[]).includes(duration) ? <option value={duration}>{duration} minutos</option> : null}
+                  <option value={30}>30 minutos</option>
+                  <option value={45}>45 minutos</option>
+                  <option value={60}>60 minutos</option>
                 </select>
               </div>
             </div>
             <div>
               <label htmlFor='clinic-bio' className='mb-1.5 block text-sm font-medium text-ink'>Apresentação no site</label>
-              <textarea id='clinic-bio' rows={3} value={bio} onChange={(event) => setBio(event.target.value)} className='w-full rounded-lg border border-slate-200 bg-surface/60 p-3 text-sm leading-5 text-ink focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15' />
-              <p className='mt-1.5 text-xs tabular-nums text-muted'>{bio.length}/600 · Fale da sua formação e do que você cuida.</p>
+              <textarea id='clinic-bio' rows={3} maxLength={1000} value={bio} onChange={(event) => { onEdit(); setBio(event.target.value) }} className='w-full rounded-lg border border-slate-200 bg-surface/60 p-3 text-sm leading-5 text-ink focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15' />
+              <p className='mt-1.5 text-xs tabular-nums text-muted'>{bio.length}/1000 · Fale da sua formação e do que você cuida.</p>
             </div>
           </div>
         </div>
@@ -180,10 +384,16 @@ export function ProfilePage() {
               <p className='text-xs text-muted'>Prévia do cartão na página da clínica.</p>
             </div>
             <div className='space-y-2.5 rounded-xl bg-surface p-5 text-center'>
-              <Image src='/assets/helena-vilar-profile.jpg' alt='' width={64} height={64} className='mx-auto h-16 w-16 rounded-full object-cover' />
+              {avatarSrc ? (
+                <Image src={avatarSrc} alt='' width={64} height={64} unoptimized className='mx-auto h-16 w-16 rounded-full object-cover' />
+              ) : (
+                <span aria-hidden='true' className='mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary text-lg font-bold text-white'>
+                  {initialsFor(name)}
+                </span>
+              )}
               <p className='text-sm font-bold text-primary'>{name}</p>
               <p className='text-xs text-muted'>{specialty}</p>
-              <p className='text-xs text-muted'>{cro}</p>
+              {cro ? <p className='text-xs text-muted'>{cro}</p> : null}
               <p className='text-xs text-muted'>{room}</p>
             </div>
           </div>
@@ -212,10 +422,13 @@ export function ProfilePage() {
       </section>
 
       <div className='flex justify-center pt-1'>
-        <button type='button' onClick={() => setSaved(true)} className='h-10 rounded-lg bg-primary px-6 text-sm font-semibold text-white hover:bg-primary/90 focus:outline-2 focus:outline-offset-2 focus:outline-primary'>
-          {saved ? 'Alterações salvas' : 'Salvar alterações'}
+        <button type='submit' disabled={isSaving} className='h-10 rounded-lg bg-primary px-6 text-sm font-semibold text-white hover:bg-primary/90 focus:outline-2 focus:outline-offset-2 focus:outline-primary disabled:cursor-not-allowed disabled:opacity-60'>
+          {isSaving ? 'Salvando...' : saved ? 'Alterações salvas' : 'Salvar alterações'}
         </button>
       </div>
+      {saveError ? (
+        <p role='alert' className='text-center text-sm text-red-700'>{saveError}</p>
+      ) : null}
 
       <section className='grid grid-cols-1 gap-5 md:grid-cols-2'>
         <div className='flex flex-col items-center space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-[0_10px_30px_-24px_rgba(15,23,42,0.45)]'>
@@ -240,7 +453,7 @@ export function ProfilePage() {
             <p className='text-xs text-muted'>Esqueceu o Odontaro aberto em outro computador?</p>
           </div>
           <button type='button' onClick={clearAccessToken} className='inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-ink hover:border-primary'>
-            Sair de todos os aparelhos
+            Sair desta sessão
           </button>
           <p className='inline-flex items-center gap-1.5 text-xs text-muted'>
             <ShieldIcon />
@@ -248,6 +461,6 @@ export function ProfilePage() {
           </p>
         </div>
       </section>
-    </div>
+    </form>
   )
 }
